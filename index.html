@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<title>電力ギリギリチャレンジ！ | WATT CHICK</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314213d'/%3E%3Cpath d='M16 3H26L18 13H25L8 30L13 18H6Z' fill='%23ffda39'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#14213d;--paper:#fffaf0;--yellow:#ffdc3d;--mint:#54e5c0;--red:#d23429;--steel:#48617b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p,figure{margin:0}
+body{color:var(--ink);background-color:#13213e;background-image:radial-gradient(#2a415e 1px,transparent 1.3px);background-size:16px 16px;font:700 16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:12px}
+button{cursor:pointer;font:inherit;color:inherit;border:0;background:none;padding:0;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible{outline:3px solid #f24725;outline-offset:3px}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+svg{vertical-align:middle;width:1.4em;height:1.4em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.num,.brand,.badge{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-weight:900;font-variant-numeric:tabular-nums}
+main{width:min(100%,474px);min-width:0;background:var(--paper);border:3px solid #080f26;border-radius:22px;overflow:hidden;box-shadow:0 7px #070e21,0 0 0 2px #465a79}
+header,.brand,.row,.stat,.line,.primary,.controls,.hud,.pill{display:flex;align-items:center}
+header{justify-content:space-between;color:#fff;background:var(--ink);padding:5px 12px 6px 17px;padding-top:max(5px,env(safe-area-inset-top))}
+.brand{font-size:19px;font-style:italic;letter-spacing:1px;gap:9px;text-shadow:1px 2px #070f24}
+.brand svg{fill:var(--yellow);stroke:var(--yellow);width:22px;height:25px}
+.controls{gap:2px}
+.controls button{width:40px;height:40px;color:#ecf7ff}
+.controls button svg{width:22px}
+#scene{position:relative;isolation:isolate;background:#79d6fa;overflow:hidden;border-bottom:3px solid var(--ink)}
+#land{display:block;width:100%;height:auto;image-rendering:pixelated}
+#logo{position:absolute;top:10%;left:0;right:0;text-align:center;line-height:1.15;font-size:clamp(31px,10.65vw,50px);letter-spacing:-.025em;font-weight:800;color:var(--ink);text-shadow:0 .04em #e1f7ff;transform:rotate(-4deg)}
+#logo span{display:block;-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill;text-shadow:0 .08em var(--ink);font-size:1.11em;font-weight:900;color:var(--yellow);margin-top:.03em}
+#float{position:absolute;left:50%;top:8%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:5px;white-space:nowrap;font-size:13px;padding:3px 10px;opacity:0}
+#float.pop{animation:pop 1.25s ease-out}
+@keyframes pop{0%{opacity:0;top:30%}15%,78%{opacity:1;top:9%}100%{opacity:0;top:0}}
+.screen{padding:20px 22px max(17px,env(safe-area-inset-bottom));text-align:center}
+.line{justify-content:center;gap:10px}
+.badge{background:var(--ink);color:white;padding:3px 10px;font-size:13px;letter-spacing:.03em;border-radius:5px}
+#intro h2{font-size:clamp(19px,5.55vw,25px);letter-spacing:-.04em;margin:11px 0 7px;line-height:1.46}
+em{font-style:normal;color:#bd421d}
+#intro p,.muted{color:var(--steel);font-size:14px;line-height:1.7}
+.primary,.action{border:2.5px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink)}
+.primary{justify-content:center;gap:10px;background:var(--yellow);width:100%;font-size:21px;font-weight:900;min-height:55px;margin:20px 0 17px;letter-spacing:.04em}
+.primary svg{width:21px;height:21px;fill:var(--ink)}
+.help{border-bottom:1px solid;font-size:14px;line-height:1.8}
+#play{padding:13px 17px max(15px,env(safe-area-inset-bottom))}
+.hud,.row{justify-content:space-between}
+.hud{margin-bottom:5px}
+.pill{gap:5px;font-size:14px}
+.pill b{font-size:22px}
+.pill svg{width:18px}
+.stat{gap:5px;font-size:13px;color:var(--steel)}
+.stat b{font-size:22px;color:var(--ink)}
+#clock.urgent,#clock.urgent b,.danger,#power.danger{color:var(--red)}
+#power{font-size:clamp(33px,10vw,44px);letter-spacing:-.055em;line-height:1.08}
+#power small{font-size:19px;letter-spacing:-.01em;color:var(--steel)}
+#energyTitle{font-size:15px;line-height:1.3;text-align:left}
+#energyTitle small{display:block;color:var(--steel);font-size:12px}
+#track{margin:6px 0 7px;position:relative;background:#dfe4e4;height:27px;overflow:hidden;border:2.5px solid var(--ink);border-radius:6px}
+#track:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(5% - 2px),#14213d 5%)}
+#fill{height:100%;background:#24c99c;transition:width .2s ease;box-shadow:inset 0 5px #ffffff63}
+#track.hot #fill{background:#ff9c36}
+#track.risk #fill{background:#ff5c4e}
+#formula{font-size:14px;color:#28415c}
+#strategy{font-size:13px;min-height:1.6em;margin:7px 0 9px}
+#actions{display:grid;grid-template-columns:1fr 1fr;gap:11px 10px}
+.action{background:white;display:grid;place-items:center;gap:2px;padding:9px 2px;line-height:1.4;min-height:78px;font-weight:900}
+.action span{display:flex;align-items:center;justify-content:center;gap:5px;font-size:clamp(14px,4vw,17px)}
+.action small{font-size:12px;font-weight:700}
+.action svg{width:20px;height:20px}
+#grow{background:#a9deff}
+#eco{background:#93f3ce}
+.action.used{color:#445d5b;background:#dcece5;box-shadow:0 2px 0 var(--ink)}
+.action:disabled{cursor:default;opacity:1;-webkit-text-fill-color:currentColor}
+.action.blocked{background:#eeebe3;color:#746a63;box-shadow:0 2px 0 #746a63;border-color:#746a63}
+#grow.risky{background:#ffe0cb;border-color:#a13714;color:#a13714;box-shadow:0 4px 0 #a13714}
+#stop{margin:14px 0 6px;font-size:19px;min-height:50px}
+#intro .small,#play .small,#result .small{color:#566778;font-size:11px;line-height:1.6}
+#play .small{margin-top:10px}
+#result h2{font-size:26px;line-height:1.3;margin-top:7px}
+#result .big{font-size:47px;line-height:1.22;letter-spacing:-.04em}
+#result .big small{font-size:20px}
+#outcome{border-top:2px dashed #adc0c2;border-bottom:2px dashed #adc0c2;padding:10px 0;margin:12px 0;font-size:15px}
+#outcome .row+.row{margin-top:5px}
+#insight{text-align:left;font-size:15px;line-height:1.65}
+#detail{font-size:13px;margin:6px 0 0;color:var(--steel)}
+#retry{margin:14px 0 12px}
+#back{margin-left:18px}
+dialog{color:var(--ink);width:min(92%,430px);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px var(--ink);background:var(--paper);padding:18px 20px;max-height:87vh;overscroll-behavior:contain}
+dialog::backdrop{background:#08142abf}
+dialog h2{font-size:20px}
+dialog h3{font-size:15px;margin:13px 0 3px}
+dialog p{font-size:14px;font-weight:500}
+dialog .primary{margin:15px 0 6px;font-size:17px;min-height:46px}
+#closeIcon{width:38px;height:38px}
+@media (max-width:520px){
+ body{display:block;background:var(--paper);padding:0}
+ main{width:100%;border:0;border-radius:0;box-shadow:none}
+}
+@media(min-height:790px) and (max-width:520px){
+ .screen{padding-top:27px} #play{padding:20px 18px}
+ .action{min-height:88px} #actions{gap:15px 11px}
+ #strategy{margin:12px 0 15px} #stop{margin-top:20px;min-height:57px}
+ #track{margin:11px 0} .hud{margin-bottom:12px}
+ #intro h2{margin:17px 0 13px} .primary{margin:24px 0 20px}
+}
+@media (max-height:760px){
+ .screen{padding:13px 17px max(10px,env(safe-area-inset-bottom))}
+ #play{padding:9px 15px max(10px,env(safe-area-inset-bottom))}
+ .action{min-height:65px;padding:6px 1px}
+ #intro h2{margin:7px 0 4px}
+ .primary{margin:13px 0;min-height:49px}
+ #strategy{margin:4px 0 6px}
+ #track{height:22px}
+ #play .small{margin-top:6px}
+ #result .big{font-size:39px}
+ #outcome{margin:7px 0;padding:6px 0}
+}
+@media(max-height:680px){
+ #play{padding:6px 12px}
+ #play .hud{margin:0}
+ .stat b,.pill b{font-size:19px}
+ #power{font-size:31px}
+ #stop{min-height:42px;margin-top:11px}
+ #intro p{font-size:13px}
+ #insight{font-size:14px}
+ #detail{font-size:12px}
+ #result h2{font-size:22px}
+ #intro .line{font-size:13px}
+ #strategy{font-size:12px}
+ #logo{font-size:min(10vw,6vh)}
+}
+@media(max-width:355px){.action span{font-size:13px}.stat,.pill{gap:3px;font-size:12px}.action small{font-size:11px}#formula{font-size:13px}}
+@media(max-height:605px){
+ #result{padding:8px 13px}
+ #result .big{font-size:32px}
+ #result h2{margin-top:3px}
+ #result .muted{font-size:12px}
+ #outcome{font-size:14px;margin:5px 0}
+ #outcome .row+.row{margin-top:1px}
+ #retry{margin:8px 0;min-height:44px;font-size:18px}
+ #intro{padding-top:10px}
+ #intro .small{margin-top:5px!important}
+}
+@media(prefers-reduced-motion:reduce){#fill{transition:none}#float.pop{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h8l-1 8 11-13h-9z"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4q6 3 0 7m2 3q4 1 4 7"/></symbol>
+<symbol id="pic" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 19 5-5 3 3 5-6 6 6"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="2"/><path d="m15 10 7-4v12l-7-4z"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M6 3v18l14-9z"/></symbol>
+</defs></svg>
+<main>
+<header>
+ <div class="brand"><svg><use href="#bolt"/></svg>WATT CHICK</div>
+ <div class="controls">
+ <button id="sound" aria-label="効果音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path id="wave" d="m16 10 5 5m0-5-5 5"/></svg></button>
+ <button class="explain" aria-label="遊び方"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/></svg></button>
+ </div>
+</header>
+<div id="scene">
+ <canvas id="land" width="240" height="180" aria-hidden="true"></canvas>
+ <h1 id="logo">電力ギリギリ<span>チャレンジ！</span></h1>
+ <div id="float" aria-hidden="true"></div>
+</div>
+<section class="screen" id="intro">
+ <div class="line"><span class="badge">30 SEC</span>あなたはAIサービスの社長</div>
+ <h2>消費電力量を<em>100以内</em>に抑えて<br>ハイスコアを狙おう！</h2>
+ <p>利用者を増やす？　動画も解放する？<br>100を超えたら即終了、得点はゼロ。</p>
+ <button class="primary" id="start"><svg><use href="#go"/></svg>ゲームスタート</button>
+ <button class="help explain">遊び方と計算ルール</button>
+ <div class="small" id="best" style="margin-top:12px"></div>
+</section>
+<section class="screen" id="play" hidden>
+ <div class="hud">
+  <div class="pill" id="clock"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M12 9v5l3 2M9 2h6m-3 0v3"/></svg><b class="num" id="time">30</b>秒</div>
+  <div class="stat"><b class="num" id="users">100</b>人</div>
+  <div class="stat"><b class="num" id="points">1000</b>点</div>
+ </div>
+ <div class="row"><div id="energyTitle">消費電力量<small>上限 100</small></div><div id="power" class="num"><span id="energy">40</span><small> / 100</small></div></div>
+ <div id="track" role="meter" aria-label="消費電力量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><div id="fill"></div></div>
+ <div id="formula"></div>
+ <p id="strategy" role="status"></p>
+ <div id="actions">
+  <button id="grow" class="action"><span><svg><use href="#people"/></svg><b id="group">50人増やす</b></span><small></small></button>
+  <button id="eco" class="action"><span><svg><use href="#bolt"/></svg>AIを効率化</span><small>電力量を半分に</small></button>
+  <button id="image" class="action"><span><svg><use href="#pic"/></svg>画像を解放</span><small></small></button>
+  <button id="video" class="action"><span><svg><use href="#cam"/></svg>動画を解放</span><small></small></button>
+ </div>
+ <button id="stop" class="primary">ここでストップ</button>
+ <p class="small">電力量はゲーム用の仮の値です。時間切れで自動確定。</p>
+</section>
+<section class="screen" id="result" hidden>
+ <div id="reason" class="badge"></div>
+ <h2 id="verdict" role="status"></h2>
+ <div class="big num"><span id="score"></span><small> 点</small></div>
+ <div id="record" class="muted"></div>
+ <div id="outcome">
+  <div class="row"><span>利用者数</span><strong id="finalUsers"></strong></div>
+  <div class="row"><span>消費電力量</span><strong id="finalEnergy"></strong></div>
+  <div id="detail"></div>
+ </div>
+ <p id="insight"></p>
+ <button class="primary" id="retry">もう一度プレイ</button>
+ <button class="help explain">計算ルール</button><button id="back" class="help">タイトルへ</button>
+ <p class="small" style="margin-top:9px">電力量は説明用の仮定で、実際のAIの測定値ではありません。</p>
+</section>
+</main>
+<dialog id="rules" aria-labelledby="ruleTitle">
+ <div class="row"><h2 id="ruleTitle">遊び方と計算ルール</h2><button id="closeIcon" aria-label="閉じる">✕</button></div>
+ <p>30秒で何点取れるかな？　消費電力量が100を超えた瞬間に0点。危なくなったら「ここでストップ」で得点を確定しよう。</p>
+ <h3>① 利用者を増やす</h3>
+ <p>最初は100人で100回利用。50人増えるたびに、利用回数はランダムに50〜70回増えるよ。50人では必ず上限を超えるときは、10人ずつ追加できるよ（10〜30回増加）。ボタンの数値は増える電力量の幅だよ。</p>
+ <h3>② AIを効率化する</h3>
+ <p>1回あたりの電力量を半分にできるのは一度だけ。追加する利用者にも効果が続くよ。</p>
+ <h3>③ 機能を解放して得点アップ</h3>
+ <p>得点は利用者数×1人あたりの点数。最初は1人10点。画像を解放すると全員に＋7点、動画は＋14点。両方とも使えるよ。</p>
+ <h3>電力量 ＝ 1回分の平均 × 回数</h3>
+ <p>最初の平均は0.4。画像で＋0.2、動画で＋0.4。効率化を選ぶと、この平均が半分になるよ。合計が100ぴったりなら500点ボーナスで自動終了！</p>
+ <p class="muted" style="margin-top:10px">すべてゲーム用の仮定です。学習や設備の固定消費は含みません。</p>
+ <button class="primary" id="close">とじる</button>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const format=n=>n.toLocaleString('ja-JP',{maximumFractionDigits:2});
+const limit=1000; // Integer tenths of an illustrative unit.
+const fresh=()=>({users:100,requests:100,image:false,video:false,eco:false});
+const rate=s=>(4+2*s.image+4*s.video)/(s.eco?2:1);
+const energy=s=>rate(s)*s.requests;
+const score=s=>energy(s)>limit?0:s.users*(10+7*s.image+14*s.video)+(energy(s)===limit?500:0);
+const groupSize=s=>energy(s)+rate(s)*50>limit?10:50;
+function next(s,action,extra=groupSize(s)){
+ if(action==='grow')return {...s,users:s.users+groupSize(s),requests:s.requests+extra};
+ return {...s,[action]:true};
+}
+let state=fresh(),screen='intro',deadline=0,tick=0,sound=false,ctx,jump=0,high=0;
+try{high=Number(localStorage.getItem('watt-chick-v1'))||0}catch{}
+function tone(f,d=.09,delay=0){
+ if(!sound||!ctx)return;
+ const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;
+ o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d);
+}
+$('sound').onclick=()=>{
+ try{
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+  sound=!sound;$('sound').setAttribute('aria-pressed',sound);
+  $('wave').setAttribute('d',sound?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 10 5 5m0-5-5 5');
+  tone(740);
+ }catch{$('sound').hidden=true}
+};
+function show(name){
+ screen=name;
+ for(const k of ['intro','play','result'])$(k).hidden=k!==name;
+ $('logo').hidden=name!=='intro';$('float').className='';
+ $('best').textContent=high?'自己ベスト　'+format(high)+' 点':'電力量はゲーム用の仮の値です。';
+ resize();window.scrollTo(0,0);
+}
+function update(){
+ const e=energy(state);
+ $('energy').textContent=format(e/10);
+ $('track').setAttribute('aria-valuenow',e/10);
+ $('fill').style.width=(e/10)+'%';
+ $('track').className=e>=900?'risk':e>=750?'hot':'';
+ $('power').classList.toggle('danger',e>=900);
+ $('users').textContent=state.users;
+ $('points').textContent=format(score(state));
+ $('formula').textContent='1回あたり '+format(rate(state)/10)+' × '+state.requests+'回 ＝ '+format(e/10);
+ const group=groupSize(state);
+ $('group').textContent=group+'人増やす';
+ let risky=false,active=false;
+ for(const key of ['grow','eco','image','video']){
+  const b=$(key),label=b.querySelector('small'),used=!!state[key];
+  const lo=energy(next(state,key)),hi=energy(next(state,key,group+20));
+  b.disabled=used||lo>limit;
+  b.className='action'+(used?' used':lo>limit?' blocked':hi>limit?' risky':'');
+  if(used)label.textContent=key==='eco'?'効率化済み ✓':'解放済み ✓';
+  else if(lo>limit)label.textContent='上限を超えます';
+  else{
+   active=true;
+   if(key==='eco')label.textContent='電力量を半分に';
+   else if(key==='grow')label.textContent='電力量 ＋'+format((lo-e)/10)+'〜'+format((hi-e)/10);
+   else label.textContent='電力量＋'+format((lo-e)/10)+'・'+(key==='image'?'+7':'+14')+'点/人';
+   if(hi>limit)risky=true;
+  }
+ }
+ $('strategy').className=risky?'danger':'';
+ $('strategy').textContent=!active?'上限ギリギリ！ 得点を確定しよう':risky?'次の'+group+'人で超えるかも。続ける？':!state.eco?'効率化は一度だけ。いつ使う？':group===10?'ここから勝負！ ここからは10人ずつ追加':'機能を増やすと、1人あたりの得点もアップ！';
+}
+function checkTime(){
+ if(screen!=='play')return false;
+ const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));
+ if(left!==Number($('time').textContent)&&left<=5&&left>0)tone(600,.04);
+ $('time').textContent=left;$('clock').classList.toggle('urgent',left<=5);
+ if(!left){finish('time');return false}
+ return true;
+}
+function start(){
+ state=fresh();jump=0;
+ clearInterval(tick);show('play');update();
+ deadline=performance.now()+30000;checkTime();tick=setInterval(checkTime,100);
+ tone(523);tone(784,.15,.09);
+}
+function act(key){
+ if(!checkTime()||$(key).disabled)return;
+ const old=energy(state);
+ state=next(state,key,key==='grow'?groupSize(state)+Math.floor(Math.random()*21):50);
+ const e=energy(state);
+ if(e>=limit){finish(e>limit?'over':'perfect');return}
+ jump=performance.now();
+ $('float').textContent=key==='eco'?'効率化！ 1回分が半分に':'消費電力量 ＋'+format((e-old)/10);
+ $('float').className='';void $('float').offsetWidth;$('float').className='pop';
+ tone(key==='eco'?930:440+e*.3);update();if(reduce.matches)paint(0);
+}
+function finish(why){
+ if(screen!=='play')return;
+ clearInterval(tick);
+ if($('rules').open)$('rules').close();
+ const e=energy(state),pts=score(state),over=e>limit;
+ const record=pts>high;
+ high=Math.max(high,pts);
+ try{localStorage.setItem('watt-chick-v1',String(high))}catch{}
+ $('reason').textContent={time:'タイムアップ',over:'電力オーバー',perfect:'ぴったりボーナス ＋500点',stop:'ストップ成功'}[why];
+ $('verdict').textContent=over?'上限を'+format((e-limit)/10)+'超えた！':e===limit?'100ぴったり！':e>=900?'ギリギリ成功！':'予算内でゴール！';
+ $('verdict').className=over?'danger':'';
+ $('retry').disabled=true;
+ setTimeout(()=>{$('retry').disabled=false},550);
+ $('score').textContent=format(pts);
+ $('record').textContent=record?'自己ベスト更新！':'自己ベスト　'+format(high)+' 点';
+ $('finalUsers').textContent='100人 → '+state.users+'人';
+ $('finalEnergy').textContent='40 → '+format(e/10)+'（上限100）';
+ $('finalEnergy').className=over?'danger':'';
+ $('detail').textContent='1回あたり '+format(rate(state)/10)+' × '+state.requests+'回 ＝ '+format(e/10);
+ const reason=state.eco?'AIを効率化しても、':'';
+ const changed=state.image||state.video;
+ const cause=changed&&state.requests>100?'機能と利用回数が増えた':changed?'機能を増やした':'利用回数が増えた';
+ const factor=e/400;
+ $('insight').textContent=e>400?reason+cause+'ため、合計は最初の'+(e%4?'約':'')+format(factor)+'倍。1回分と利用回数の両方に注目しよう。':
+ e<400?'効率化で合計が最初より'+format((400-e)/10)+'減ったよ。今の使い方を続けると、利用回数が'+(Math.floor(400/rate(state))+1)+'回で最初の電力量を超えるよ。':
+ state.eco?'効率化で節約した分を、利用回数や機能の増加で使い切ったよ。合計は最初と同じ40。':'最初の電力量は40。効率化で1回分を半分にしたら、同じ電力量で何回使えるかな？';
+ show('result');
+ (over?[330,247,165]:[523,659,784,1046]).forEach((f,i)=>tone(f,.18,i*.105));
+}
+for(const key of ['grow','eco','image','video'])$(key).onclick=()=>act(key);
+$('start').onclick=$('retry').onclick=start;
+$('back').onclick=()=>{state=fresh();show('intro')};
+$('stop').onclick=()=>{if(checkTime())finish('stop')};
+document.querySelectorAll('.explain').forEach(b=>b.onclick=()=>{
+ $('close').textContent=screen==='play'?'ゲームに戻る（時計は進みます）':'とじる';
+ $('rules').showModal();$('rules').scrollTop=0;
+});
+$('close').onclick=$('closeIcon').onclick=()=>$('rules').close();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkTime()});
+// Pixel art in a 240-pixel-wide logical viewport.
+const canvas=$('land'),c=canvas.getContext('2d');
+const ink='#14213d',white='#fffdf1',yellow='#ffdf39';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+function resize(){
+ const short=window.innerHeight<=680;
+ const wide=window.innerWidth>520;
+ let h=screen==='intro'?184:screen==='play'?89:80;
+ const room=window.innerHeight-document.querySelector('header').offsetHeight-(screen==='intro'?284:screen==='play'?440:437)-(wide?50:0);
+ h=Math.min(h,Math.max(screen==='intro'?134:short?39:52,Math.floor(room*240/canvas.clientWidth)));
+ if(canvas.height!==h)canvas.height=h;
+ paint(0);
+}
+function box(x,y,w,h,color){
+ c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+}
+function line(x,y,X,Y,col,s=1){
+ const n=Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y)))||1;
+ for(let i=0;i<=n;i++)box(x+(X-x)*i/n,y+(Y-y)*i/n,s,s,col);
+}
+function cloud(x,y,size){
+ [[0,5,22,3],[4,2,12,5],[8,0,5,4],[15,4,5,3]].forEach(([a,b,w,h])=>box(x+a*size,y+b*size,w*size,h*size,'#fffef2'));
+ box(x+2*size,y+8*size,17*size,size,'#c5f5ff');
+}
+const bird=[
+'       ###   ##      ',
+'      #rrr###rr#     ',
+'      #rRrrrRrr#     ',
+'       #RrrrrR#      ',
+'      ##########     ',
+'     #wwyyyyyyyy#    ',
+'    #wyyyyyyyyyyy#   ',
+'   #wyyyyyyyyyyyy#   ',
+'   #yyyyyyyyyy##y#   ',
+'   #yyyyyyyyyyw#y#   ',
+'## #yyyyyyyyyy##y### ',
+'#y##yyyyyyyyyyyy#ooo#',
+'#yyy####yyyyyppyy### ',
+' #y#yyyy#yyyyppy#    ',
+'  ##yyyo#yyyyyyy#    ',
+'   #ooo#yyyyyyy#     ',
+'    ###yyyyyooo#     ',
+'     #ooooooo##      ',
+'      #######        ',
+'       #o# #o#       ',
+'       ### ###       '];
+const colors={'#':ink,w:white,r:'#ff5745',R:'#c62d39',y:yellow,o:'#ffa734',p:'#ff9568'};
+function chick(x,y,s,t,loss){
+ const step=Math.sin(t/86)>0,blink=t%3300>3150;
+ for(let j=0;j<bird.length;j++)for(let i=0;i<bird[j].length;i++){
+  let pixel=bird[j][i];
+  if(!colors[pixel])continue;
+  if((loss||blink)&&i>=14&&i<=15&&j>=8&&j<=10)pixel=j===9?'#':'y';
+  let dx=0,dy=0;
+  if(j>=19&&t&&!loss){dx=(i<10?-1:1)*(step?1:-1);dy=dx<0?-1:0}
+  box(x+(i+dx)*s,y+(j+dy)*s,s,s,colors[pixel]);
+ }
+ if(loss){line(x+14*s,y+8*s,x+16*s,y+10*s,ink,1);line(x+16*s,y+8*s,x+14*s,y+10*s,ink,1)}
+}
+function sparkle(x,y,r=2){
+ box(x-r,y,2*r+1,1,white);box(x,y-r,1,2*r+1,white);
+}
+function mill(x,y,r,t){
+ line(x,y,x-1,y+r*1.45,'#438bbf',3);line(x,y,x-1,y+r*1.45,white,2);
+ for(let i=0;i<3;i++){
+  const a=i*2*Math.PI/3+t/1500;
+  line(x,y,x+r*Math.cos(a),y+r*Math.sin(a),white);
+  line(x,y,x+r*.6*Math.cos(a),y+r*.6*Math.sin(a),white,2);
+ }
+ box(x-1,y-1,4,4,'#3375ad');box(x,y,2,2,white);
+}
+function paint(t){
+ const h=canvas.height,ground=h-(h<62?7:13),over=screen==='result'&&energy(state)>limit;
+ const hot=screen==='play'&&energy(state)>=800;
+ const s=h>142?3:h>=63?2:1;
+ const sky=over?['#fa897d','#ffb878','#ffda9b']:hot?['#ffad75','#ffd88a','#fff4a9']:['#5ac3fa','#79d8ff','#a6ecff'];
+ box(0,0,240,h,sky[0]);box(0,h*.37,240,h,sky[1]);box(0,h*.64,240,h,sky[2]);
+ for(let i=0;i<5;i++){
+  let x=((i*83+35-t/125)%320+320)%320-51;
+  cloud(x,h*[.13,.4,.02,.26,.55][i],1+i%2);
+ }
+ for(let x=0;x<240;x+=3){
+  let hh=6+Math.round((Math.sin(x/19)+1)*5);
+  box(x,ground-hh,3,hh,'#76cabb');
+ }
+ for(let i=0;i<22;i++){
+  const x=i*12-6,ht=Math.floor((10+(i*17%24))*(h<80?.52:1));
+  const col=i%2?'#437bba':'#599ad0';
+  box(x,ground-ht,11,ht,col);box(x,ground-ht,3,ht,'#84bfeb');
+  if(i%3===1){box(x+3,ground-ht-3,6,3,col);box(x+5,ground-ht-7,1,5,col)}
+  for(let y=ground-ht+3;y<ground-2;y+=5)
+   for(let dx=4;dx<11;dx+=4)box(x+dx,y,2,2,(i+y+dx)%3?'#a3ddee':'#ffed8b');
+ }
+ if(h>=72){mill(38,ground-34,23,t);mill(65,ground-24,16,t+1000);mill(201,ground-29,19,t)}
+ for(let x=0;x<240;x+=4){
+  const k=2+Math.floor((1+Math.sin(x*.34))*3);
+  box(x,ground-k,4,k,'#228e90');box(x,ground-k,4,2,'#3ad69a');
+ }
+ const dist=(t/(screen==='play'?20:42))%16;
+ box(0,ground,240,h,ink);box(0,ground+2,240,3,'#97e85f');box(0,ground+5,240,2,'#35b880');
+ for(let x=-dist;x<240;x+=16){
+  box(x,ground+7,13,2,'#417392');box(x+3,ground+10,9,2,'#285074');box(x,ground+2,4,1,'#fffba1');
+ }
+ box(120-8*s,ground-1,16*s,2,'#207376');
+ const lift=Math.max(0,1-Math.abs((performance.now()-jump-150)/150));
+ const base=ground-21*s-1-Math.round((Math.sin(t/120)+1)*.5*s)-Math.round(lift*6);
+ if(screen==='play'&&state.users>100){
+  for(let i=0;i<Math.min(3,Math.ceil((state.users-100)/50));i++)chick(71-i*25,ground-22+Math.round(Math.sin(t/80+i)),1,t+i*150,false)
+ }
+ chick(120-10*s,base,s,t,over);
+ if(!over){
+  for(let i=0;i<3;i++)sparkle(120+[13,-14,16][i]*s,base+[5,9,14][i]*s,2+Math.round(Math.cos(t/210+i)));
+  if(h>=110)for(let side of [-1,1]){
+   const x=119+side*52;const y=ground-43;
+   {
+    line(x+side*6,y+3,x-side*2,y+13,ink,4);
+    line(x-side*2,y+13,x+side*4,y+13,ink,4);
+    line(x+side*4,y+13,x-side*5,y+24,ink,4);
+   }
+   line(x+1+side*6,y+4,x+1-side*2,y+14,yellow,2);
+   line(x+1-side*2,y+14,x+1+side*4,y+14,yellow,2);
+   line(x+1+side*4,y+14,x+1-side*5,y+25,yellow,2);
+  }
+ }
+}
+window.addEventListener('resize',resize);
+let lastFrame=-100;
+function animate(now){
+ if(!document.hidden&&!reduce.matches&&now-lastFrame>45){paint(now);lastFrame=now}
+ requestAnimationFrame(animate);
+}
+show('intro');requestAnimationFrame(animate);
+</script>
+</body>
+</html>
